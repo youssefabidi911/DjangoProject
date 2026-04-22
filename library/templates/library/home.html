@@ -1,0 +1,68 @@
+{% extends 'library/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 text-center mb-5">
+        <h1 class="display-4">📖 Welcome to Library Manager</h1>
+        <p class="lead">A complete Django CRUD application with Book and Author management</p>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-center bg-primary text-white">
+            <div class="card-body">
+                <h1 class="display-3">{{ total_books }}</h1>
+                <h5>Total Books</h5>
+                <a href="{% url 'library:book_list' %}" class="btn btn-light mt-3">View All Books</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body">
+                <h1 class="display-3">{{ total_authors }}</h1>
+                <h5>Total Authors</h5>
+                <a href="{% url 'library:author_list' %}" class="btn btn-light mt-3">View All Authors</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center bg-info text-white">
+            <div class="card-body">
+                <h1 class="display-3">CRUD</h1>
+                <h5>Create • Read • Update • Delete</h5>
+                <a href="{% url 'library:book_create' %}" class="btn btn-light mt-3">Add New Book</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>📚 Recently Added Books</h4>
+            </div>
+            <div class="card-body">
+                {% if recent_books %}
+                    <ul class="list-group">
+                        {% for book in recent_books %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ book.title }}</strong> by {{ book.author.first_name }} {{ book.author.last_name }}
+                                    <br><small class="text-muted">Added: {{ book.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">${{ book.price }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No books added yet. <a href="{% url 'library:book_create' %}">Add your first book!</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

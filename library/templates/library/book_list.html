@@ -1,0 +1,63 @@
+{% extends 'library/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📚 Book List</h2>
+    <a href="{% url 'library:book_create' %}" class="btn btn-success">+ Add New Book</a>
+</div>
+
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" placeholder="Search by title..." value="{{ request.GET.search }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if request.GET.search %}
+            <a href="{% url 'library:book_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if books %}
+    <div class="row">
+        {% for book in books %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ book.title }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">by {{ book.author }}</h6>
+                        <p class="card-text">
+                            <strong>ISBN:</strong> {{ book.isbn|default:"N/A" }}<br>
+                            <strong>Year:</strong> {{ book.publication_year|default:"N/A" }}<br>
+                            <strong>Price:</strong> ${{ book.price }}
+                        </p>
+                        <div class="btn-group">
+                            <a href="{% url 'library:book_detail' book.pk %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'library:book_update' book.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'library:book_delete' book.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">First</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Previous</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Last</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% else %}
+    <div class="alert alert-info">No books found. <a href="{% url 'library:book_create' %}">Add your first book!</a></div>
+{% endif %}
+{% endblock %}
