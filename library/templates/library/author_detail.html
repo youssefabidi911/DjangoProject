@@ -1,0 +1,45 @@
+{% extends 'library/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>{{ author.first_name }} {{ author.last_name }}</h3>
+                <div>
+                    <a href="{% url 'library:author_update' author.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'library:author_delete' author.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr><th style="width:150px">First name</th><td>{{ author.first_name }}</td></tr>
+                    <tr><th>Last name</th><td>{{ author.last_name }}</td></tr>
+                    <tr><th>Email</th><td>{{ author.email|default:"-" }}</td></tr>
+                    <tr><th>Birth date</th><td>{{ author.birth_date|default:"-" }}</td></tr>
+                    <tr><th>Biography</th><td>{{ author.biography|default:"No biography available."|linebreaks }}</td></tr>
+                    <tr><th>Member since</th><td>{{ author.created_at|date:"F d, Y" }}</td></tr>
+                    <tr><th>Total books</th><td>{{ author.books.count }}</td></tr>
+                </table>
+
+                <h4 class="mt-4">📚 Books by {{ author.first_name }} {{ author.last_name }}</h4>
+                {% if author.books.all %}
+                    <ul class="list-group">
+                        {% for book in author.books.all %}
+                            <li class="list-group-item">
+                                <a href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
+                                ({{ book.publication_year|default:"year unknown" }}) - ${{ book.price }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No books written yet.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'library:author_list' %}" class="btn btn-secondary">← Back to Authors</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

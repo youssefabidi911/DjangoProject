@@ -1,0 +1,63 @@
+{% extends 'library/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>✍️ Author List</h2>
+    <a href="{% url 'library:author_create' %}" class="btn btn-success">+ Add New Author</a>
+</div>
+
+<!-- Search form -->
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" placeholder="Search by name or email..." value="{{ request.GET.search }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if request.GET.search %}
+            <a href="{% url 'library:author_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if authors %}
+    <div class="row">
+        {% for author in authors %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ author.first_name }} {{ author.last_name }}</h5>
+                        <p class="card-text">
+                            <strong>Email:</strong> {{ author.email|default:"Not provided" }}<br>
+                            <strong>Birth date:</strong> {{ author.birth_date|default:"Not provided" }}<br>
+                            <strong>Books:</strong> {{ author.books.count }}
+                        </p>
+                        <div class="btn-group">
+                            <a href="{% url 'library:author_detail' author.pk %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'library:author_update' author.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'library:author_delete' author.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination (if you set paginate_by in AuthorListView) -->
+    {% if is_paginated %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">First</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Previous</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Last</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% else %}
+    <div class="alert alert-info">No authors found. <a href="{% url 'library:author_create' %}">Add your first author!</a></div>
+{% endif %}
+{% endblock %}
